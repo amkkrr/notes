@@ -114,3 +114,13 @@ body {
 .cancel-btn:hover {
     background-color: #d32f2f;
 }
+
+.saving-feedback {
+    color: blue;
+    font-size: 0.8rem;
+}
+
+.saved-feedback {
+    color: green;
+    font-size: 0.8rem;
+}

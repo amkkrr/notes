@@ -1,4 +1,5 @@
 import { initializeDB, saveNote, getAllNotes, deleteNote, upsertNote } from './modules/storage/services/db.js';
+import { debounce } from './modules/storage/services/lodash.min.js';
 
 let currentEditingNoteId = null; // 全局变量，存储当前编辑的笔记 ID
 
@@ -117,14 +118,38 @@ function initializeEditor() {
     deleteButton.style.display = 'none';
     saveButton.parentNode.insertBefore(deleteButton, saveButton.nextSibling);
 
+    const saveNoteDebounced = debounce(async (noteData) => {
+        try {
+            const noteId = await upsertNote(noteData);
+            if (!currentEditingNoteId) currentEditingNoteId = noteId;
+            showFeedbackMessage('笔记已即时保存！');
+        } catch (error) {
+            console.error('即时保存失败:', error);
+            showFeedbackMessage('即时保存失败，请稍后重试。', true);
+        }
+    }, 1000); // 防抖时间 1 秒
+
+    noteInput.addEventListener('input', () => {
+        const noteContent = noteInput.value.trim();
+        if (!noteContent) return;
+
+        const noteData = {
+            id: currentEditingNoteId || undefined,
+            title: noteContent.substring(0, 20) || noteContent,
+            content: noteContent,
+            created: currentEditingNoteId ? undefined : Date.now(),
+            lastModified: Date.now(),
+            isFavorite: false,
+            deleted: false,
+        };
+        saveNoteDebounced(noteData);
+    });
+
     const newNoteButton = document.getElementById('new-note');
     newNoteButton.addEventListener('click', () => {
         noteInput.value = '';
         deleteButton.style.display = 'none';
-
-        // 清除当前编辑的笔记 ID
         currentEditingNoteId = null;
-
         showFeedbackMessage('已创建新笔记！');
     });
 
@@ -137,19 +162,17 @@ function initializeEditor() {
 
         try {
             const noteData = {
-                id: currentEditingNoteId || undefined, // 如果有 ID，则传递；否则视为新建
+                id: currentEditingNoteId || undefined,
                 title: noteContent.substring(0, 20) || noteContent,
                 content: noteContent,
-                created: currentEditingNoteId ? undefined : Date.now(), // 仅新建时设置创建时间
+                created: currentEditingNoteId ? undefined : Date.now(),
                 lastModified: Date.now(),
                 isFavorite: false,
                 deleted: false,
             };
 
-            await upsertNote(noteData); // 调用统一的保存或更新方法
-            noteInput.value = '';
-            deleteButton.style.display = 'none';
-            currentEditingNoteId = null; // 重置编辑状态
+            const noteId = await upsertNote(noteData);
+            if (!currentEditingNoteId) currentEditingNoteId = noteId;
             showFeedbackMessage('笔记已保存！');
             renderNotes();
         } catch (error) {
