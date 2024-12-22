@@ -186,6 +186,12 @@ function initializeSettingsDrawer() {
     const settingsButton = document.getElementById('settings-btn');
     const settingsDrawer = document.getElementById('settings-drawer');
 
+    // 检查settingsButton是否存在
+    if (!settingsButton) {
+        console.warn('设置按钮不存在，跳过初始化设置抽屉');
+        return;
+    }
+    
     settingsButton.addEventListener('click', () => {
         settingsDrawer.classList.toggle('visible');
     });
