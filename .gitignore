@@ -6,3 +6,5 @@ dist/
 .wrangler/
 worker-dev-entry.ts
 *.tsbuildinfo
+.open-next/
+.claude/worktrees/

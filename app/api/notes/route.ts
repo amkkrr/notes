@@ -6,12 +6,15 @@ async function getDB() {
   return env.DB as import("@cloudflare/workers-types").D1Database;
 }
 
-function authenticate(request: NextRequest): boolean {
-  return !!request.headers.get("Authorization")?.startsWith("Bearer ");
+async function authenticate(request: NextRequest): Promise<boolean> {
+  const token = request.headers.get("Authorization")?.slice("Bearer ".length);
+  if (!token) return false;
+  const { env } = await getCloudflareContext();
+  return token === env.AUTH_TOKEN;
 }
 
 export async function GET(request: NextRequest) {
-  if (!authenticate(request)) {
+  if (!(await authenticate(request))) {
     return NextResponse.json(
       { error: { code: "UNAUTHORIZED", message: "Token 无效，请检查后重试", status: 401 } },
       { status: 401 },
@@ -37,7 +40,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!authenticate(request)) {
+  if (!(await authenticate(request))) {
     return NextResponse.json(
       { error: { code: "UNAUTHORIZED", message: "Token 无效", status: 401 } },
       { status: 401 },
