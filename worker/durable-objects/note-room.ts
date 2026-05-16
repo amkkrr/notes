@@ -1,8 +1,9 @@
-import { DurableObject } from 'cloudflare:workers';
-import * as Y from 'yjs';
+import { DurableObject } from "cloudflare:workers";
+import { D1Database } from "@cloudflare/workers-types";
+import * as Y from "yjs";
 
 interface Env {
-  DB: DurableObjectNamespace;
+  DB: D1Database;
   AUTH_TOKEN: string;
 }
 
@@ -10,12 +11,14 @@ export class NoteRoom extends DurableObject {
   private ydoc: Y.Doc;
   private connections: Set<WebSocket> = new Set();
   private flushTimeout: ReturnType<typeof setTimeout> | null = null;
+  private noteId: string;
   private env: Env;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.env = env;
     this.ydoc = new Y.Doc();
+    this.noteId = ctx.id.toString();
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -26,11 +29,10 @@ export class NoteRoom extends DurableObject {
     this.connections.add(server);
 
     // Send current state to new client
-    const encoder = new TextEncoder();
     const syncMsg = Y.encodeStateAsUpdate(this.ydoc);
-    server.send(encoder.encode(syncMsg));
+    server.send(syncMsg);
 
-    server.addEventListener('message', (event) => {
+    server.addEventListener("message", (event) => {
       if (event.data instanceof ArrayBuffer) {
         const update = new Uint8Array(event.data);
         Y.applyUpdate(this.ydoc, update);
@@ -44,7 +46,7 @@ export class NoteRoom extends DurableObject {
       }
     });
 
-    server.addEventListener('close', () => {
+    server.addEventListener("close", () => {
       this.connections.delete(server);
       if (this.connections.size === 0) {
         this.flushToD1();
@@ -59,8 +61,22 @@ export class NoteRoom extends DurableObject {
     this.flushTimeout = setTimeout(() => this.flushToD1(), 2000);
   }
 
+  private deriveTitle(text: string): string {
+    const firstLine = text.split("\n")[0]?.trim() || "";
+    return firstLine.replace(/^#\s+/, "").slice(0, 100) || "无标题笔记";
+  }
+
   private async flushToD1(): Promise<void> {
-    // D1 flush is handled by client-side canonical write per spec §4.4
-    // Server-side flush is a fallback — implementation depends on D1 binding
+    try {
+      const text = this.ydoc.getText("content").toString();
+      const title = this.deriveTitle(text);
+      const now = new Date().toISOString();
+
+      await this.env.DB.prepare(
+        `UPDATE notes SET title = ?, canonical_markdown = ?, updatedAt = ? WHERE id = ?`
+      ).bind(title, text, now, this.noteId).run();
+    } catch (err) {
+      console.error("flushToD1 failed:", err);
+    }
   }
 }

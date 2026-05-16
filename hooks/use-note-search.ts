@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { searchLocalNotes } from '@/lib/db';
 import { searchNotes } from '@/lib/api';
 import type { LocalNoteMeta } from '@/lib/types';
-import { SEARCH_DEBOUNCE_MS } from '@/lib/constants';
 
 async function search(query: string): Promise<LocalNoteMeta[]> {
   if (!query.trim()) return [];
@@ -37,6 +36,5 @@ export function useNoteSearch(query: string) {
     queryFn: () => search(query),
     enabled: query.trim().length > 0,
     staleTime: 10_000,
-    debounceMs: SEARCH_DEBOUNCE_MS,
   });
 }

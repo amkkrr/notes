@@ -2,22 +2,20 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Navbar } from '@/components/navbar';
 import { Sidebar } from '@/components/sidebar';
 import { useNotes } from '@/hooks/use-notes';
 import { useCreateNote } from '@/hooks/use-create-note';
 import { useNoteSearch } from '@/hooks/use-note-search';
 import { hasToken } from '@/lib/auth';
+import type { LocalNoteMeta } from '@/lib/types';
 
-const queryClient = new QueryClient();
-
-function NotesLayout({ children }: { children: React.ReactNode }) {
+export default function NotesLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const params = useParams();
   const activeId = params?.id as string | undefined;
   const [searchQuery, setSearchQuery] = useState('');
-  const { data: notes = [], isLoading } = useNotes();
+  const { data: notes = [] } = useNotes();
   const searchResults = useNoteSearch(searchQuery);
   const createNote = useCreateNote();
   const [mounted, setMounted] = useState(false);
@@ -32,7 +30,7 @@ function NotesLayout({ children }: { children: React.ReactNode }) {
   if (!mounted) return null;
 
   const displayNotes = searchQuery.trim()
-    ? (searchResults.data ?? notes)
+    ? (searchResults.data ?? [])
     : notes;
 
   return (
@@ -55,13 +53,5 @@ function NotesLayout({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </div>
-  );
-}
-
-export default function NotesRootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <NotesLayout>{children}</NotesLayout>
-    </QueryClientProvider>
   );
 }

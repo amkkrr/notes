@@ -17,7 +17,7 @@ export default function NotePage() {
   const noteId = params?.id as string;
   const { doc, ytext } = useYjsDoc(noteId);
   const { data: notes } = useNotes();
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wordCount = ytext ? ytext.toString().length : 0;
 
   const handleCanonicalFlush = useCallback(() => {

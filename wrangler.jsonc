@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "notes",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-05-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "notes-db",
+      "database_id": "461df5fc-3ff9-4c9f-bc37-7796c26fa684"
+    }
+  ],
+  "vars": {
+    "AUTH_TOKEN": ""
+  }
+}

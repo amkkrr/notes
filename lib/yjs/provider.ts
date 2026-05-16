@@ -27,7 +27,7 @@ export function createYjsDoc(noteId: string): Y.Doc {
   const token = getToken();
   if (token) {
     provider = new WebsocketProvider(
-      getWsBase(),
+      getWsBase() + '/api/sync',
       noteId,
       doc,
       { params: { token } },
