@@ -1,0 +1,22 @@
+name = "notes"
+compatibility_date = "2026-05-01"
+pages_build_output_dir = ".vercel/output/static"
+
+# D1 database for notes metadata + canonical_markdown
+[[d1_databases]]
+binding = "DB"
+database_name = "notes-db"
+database_id = ""
+
+# Durable Objects for WebSocket room per note
+[[durable_objects.bindings]]
+name = "NOTE_ROOM"
+class_name = "NoteRoom"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["NoteRoom"]
+
+# Environment variables
+[vars]
+AUTH_TOKEN = ""
