@@ -1,5 +1,6 @@
 'use client';
 
+import { NoteList } from '@/components/note-list';
 import { useRouter } from 'next/navigation';
 import { useNotes } from '@/hooks/use-notes';
 import { EmptyState } from '@/components/empty-state';
@@ -12,7 +13,7 @@ export default function NotesPage() {
   const createNote = useCreateNote();
 
   useEffect(() => {
-    if (notes.length > 0) {
+    if (window.innerWidth >= 768 && notes.length > 0) {
       router.replace(`/notes/${notes[0].id}`);
     }
   }, [notes, router]);
@@ -26,8 +27,18 @@ export default function NotesPage() {
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center text-sm text-muted-foreground">
-      选择一篇笔记开始编辑
-    </div>
+    <>
+      {/* Mobile: note list full screen */}
+      <div className="md:hidden flex-1 flex flex-col overflow-hidden">
+        <NoteList
+          notes={notes}
+          onSelect={(id) => router.push(`/notes/${id}`)}
+        />
+      </div>
+      {/* Desktop: select a note hint */}
+      <div className="hidden md:flex flex-1 items-center justify-center text-sm text-muted-foreground">
+        选择一篇笔记开始编辑
+      </div>
+    </>
   );
 }

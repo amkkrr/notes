@@ -25,6 +25,7 @@ export function MarkdownEditor({
 
     const extensions = [
       basicSetup,
+      EditorView.lineWrapping,
       markdown({ base: markdownLanguage }),
       resolvedTheme === 'dark' ? oneDark : [],
       yCollab(ytext, null),

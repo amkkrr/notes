@@ -14,7 +14,7 @@ export function NoteListItem({
 }) {
   return (
     <div
-      className={`px-3 py-3 cursor-pointer hover:bg-muted/50 border-b border-border ${
+      className={`px-3 py-3 min-h-[44px] cursor-pointer hover:bg-muted/50 border-b border-border ${
         active ? 'bg-muted border-l-2 border-l-primary' : ''
       }`}
       onClick={onClick}
