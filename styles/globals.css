@@ -59,7 +59,8 @@ body {
 }
 
 @media (max-width: 767px) {
-  input, textarea, select {
+  input, textarea, select,
+  .cm-content, .cm-line {
     font-size: 16px !important;
   }
 }

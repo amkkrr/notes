@@ -2,10 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { TokenInput } from '@/components/token-input';
 import { getToken, setToken, clearToken } from '@/lib/auth';
-import { Trash2 } from 'lucide-react';
+import { ArrowLeft, Trash2 } from 'lucide-react';
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -39,6 +40,9 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-xl mx-auto p-6 space-y-8">
+      <Link href="/notes" className="md:hidden inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-2 min-h-[44px]">
+        <ArrowLeft className="size-4" /> 返回笔记
+      </Link>
       <h1 className="text-lg md:text-xl font-semibold">设置</h1>
 
       <section className="space-y-3">
@@ -47,7 +51,7 @@ export default function SettingsPage() {
         <p className="text-[13px] text-muted-foreground">
           连接到 Cloudflare Workers 后端使用。
         </p>
-        <Button onClick={handleSave}>{saved ? '已保存' : '保存'}</Button>
+        <Button onClick={handleSave} className="min-h-[44px]">{saved ? '已保存' : '保存'}</Button>
       </section>
 
       <section className="space-y-3">
@@ -66,7 +70,7 @@ export default function SettingsPage() {
 
       <section className="space-y-3">
         <h2 className="text-xs uppercase tracking-wide text-muted-foreground font-medium text-destructive">危险操作</h2>
-        <Button variant="destructive" onClick={handleClear}>
+        <Button variant="destructive" className="min-h-[44px]" onClick={handleClear}>
           <Trash2 className="size-4 mr-1.5" /> 清除本地数据
         </Button>
         <p className="text-[13px] text-muted-foreground">⚠️ 清除后本地离线数据将丢失</p>
