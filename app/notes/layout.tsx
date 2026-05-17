@@ -100,13 +100,15 @@ export default function NotesLayout({ children }: { children: React.ReactNode })
           </div>
         </SheetContent>
       </Sheet>
-      <button
-        className="md:hidden fixed bottom-6 right-6 size-14 rounded-full shadow-lg bg-primary text-primary-foreground flex items-center justify-center z-50 active:scale-95 transition-transform"
-        onClick={() => createNote.mutate()}
-        aria-label="新建笔记"
-      >
-        <Plus className="size-6" />
-      </button>
+      {!activeId && (
+        <button
+          className="md:hidden fixed bottom-6 right-6 size-14 rounded-full shadow-lg bg-primary text-primary-foreground flex items-center justify-center z-50 active:scale-95 transition-transform"
+          onClick={() => createNote.mutate()}
+          aria-label="新建笔记"
+        >
+          <Plus className="size-6" />
+        </button>
+      )}
     </div>
   );
 }

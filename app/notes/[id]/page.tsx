@@ -6,6 +6,7 @@ import { useYjsDoc } from '@/hooks/use-yjs-doc';
 import { MarkdownEditor } from '@/components/markdown-editor';
 import { EditorToolbar } from '@/components/editor-toolbar';
 import { useNotes } from '@/hooks/use-notes';
+import { useDeleteNote } from '@/hooks/use-delete-note';
 import { updateCanonical } from '@/lib/api';
 import { exportCanonical, getTitle, getExcerpt } from '@/lib/yjs/canonical';
 import { putNoteMeta } from '@/lib/db';
@@ -17,6 +18,7 @@ export default function NotePage() {
   const noteId = params?.id as string;
   const { doc, ytext } = useYjsDoc(noteId);
   const { data: notes } = useNotes();
+  const { softDelete } = useDeleteNote();
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wordCount = ytext ? ytext.toString().length : 0;
 
@@ -66,12 +68,17 @@ export default function NotePage() {
 
   if (!noteId) return null;
 
+  const handleDelete = () => {
+    softDelete.mutate(noteId);
+    router.push('/notes');
+  };
+
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-muted md:bg-background">
-      <div className="flex-1 overflow-hidden md:overflow-y-auto mx-4 md:mx-0 mt-3 md:mt-0 rounded-xl md:rounded-none border border-border md:border-0 bg-background">
+      <div className="flex-1 overflow-hidden md:overflow-y-auto mx-4 md:mx-0 my-3 md:my-0 rounded-xl md:rounded-none border border-border md:border-0 bg-background">
         <MarkdownEditor ytext={ytext ?? null} className="h-full" />
       </div>
-      <EditorToolbar wordCount={wordCount} />
+      <EditorToolbar wordCount={wordCount} onDelete={handleDelete} />
     </div>
   );
 }
