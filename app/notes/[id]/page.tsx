@@ -20,6 +20,7 @@ export default function NotePage() {
   const { data: notes } = useNotes();
   const { softDelete } = useDeleteNote();
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isDeletingRef = useRef(false);
   const wordCount = ytext ? ytext.toString().length : 0;
 
   const handleCanonicalFlush = useCallback(() => {
@@ -55,13 +56,17 @@ export default function NotePage() {
       ytext.unobserve(observer);
       if (debounceRef.current) {
         clearTimeout(debounceRef.current);
-        handleCanonicalFlush();
+        if (!isDeletingRef.current) {
+          handleCanonicalFlush();
+        }
       }
     };
   }, [doc, ytext, handleCanonicalFlush]);
 
   useEffect(() => {
-    const handleBeforeUnload = () => handleCanonicalFlush();
+    const handleBeforeUnload = () => {
+      if (!isDeletingRef.current) handleCanonicalFlush();
+    };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [handleCanonicalFlush]);
@@ -69,6 +74,7 @@ export default function NotePage() {
   if (!noteId) return null;
 
   const handleDelete = () => {
+    isDeletingRef.current = true;
     softDelete.mutate(noteId);
     router.push('/notes');
   };
