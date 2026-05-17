@@ -14,6 +14,7 @@ import { SearchInput } from '@/components/search-input';
 import { NoteList } from '@/components/note-list';
 import { NoteListItem } from '@/components/note-list-item';
 import { Sheet, SheetContent, SheetClose } from '@/components/ui/sheet';
+import { useScrollHide } from '@/hooks/use-scroll-hide';
 import type { LocalNoteMeta } from '@/lib/types';
 
 export default function NotesLayout({ children }: { children: React.ReactNode }) {
@@ -28,6 +29,7 @@ export default function NotesLayout({ children }: { children: React.ReactNode })
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [mobileSearchQuery, setMobileSearchQuery] = useState('');
   const mobileSearchResults = useNoteSearch(mobileSearchQuery);
+  const { hidden, handleScroll } = useScrollHide();
 
   useEffect(() => {
     setMounted(true);
@@ -70,13 +72,17 @@ export default function NotesLayout({ children }: { children: React.ReactNode })
       <Sheet open={mobileSheetOpen} onOpenChange={setMobileSheetOpen}>
         <SheetContent side="left" className="w-[280px] p-0 sm:max-w-[280px]">
           <div className="flex flex-col h-full">
-            <div className="p-3 space-y-3">
-              <SearchInput value={mobileSearchQuery} onChange={setMobileSearchQuery} />
-              <Button className="w-full" onClick={() => { createNote.mutate(); setMobileSheetOpen(false); }}>
-                <Plus className="size-4 mr-1.5" /> 新建笔记
-              </Button>
-            </div>
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 overflow-y-auto" onScroll={handleScroll}>
+              <div className={`sticky top-0 z-10 bg-background transition-transform duration-200 ${
+                hidden ? '-translate-y-full' : 'translate-y-0'
+              }`}>
+                <div className="p-3 space-y-3">
+                  <SearchInput value={mobileSearchQuery} onChange={setMobileSearchQuery} />
+                  <Button className="w-full" onClick={() => { createNote.mutate(); setMobileSheetOpen(false); }}>
+                    <Plus className="size-4 mr-1.5" /> 新建笔记
+                  </Button>
+                </div>
+              </div>
               {mobileDisplayNotes.map((note) => (
                 <NoteListItem
                   key={note.id}
@@ -89,7 +95,7 @@ export default function NotesLayout({ children }: { children: React.ReactNode })
                 />
               ))}
             </div>
-            <nav className="border-t border-border p-2 space-y-1">
+            <nav className="border-t border-border p-2 space-y-1 shrink-0">
               <Button variant="ghost" className="w-full justify-start text-sm h-11" asChild>
                 <a onClick={() => setMobileSheetOpen(false)} href="/trash"><Trash2 className="size-4 mr-2" /> 回收站</a>
               </Button>
