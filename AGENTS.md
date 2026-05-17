@@ -9,6 +9,7 @@
 - **禁止直接合并到主分支**：所有代码、文档、配置更新都不得直接合并到 `main` / `master`
 - **必须走分支 + PR**：实现任何变更时，先在非主分支上开发，再通过 Pull Request 审核与合并
 - **禁止在主分支上直接交付变更**：AI 助手如果当前位于 `main` / `master`，开始修改前应先创建并切换到功能分支
+- **默认使用 worktree 创建分支**：所有新分支创建均以 `git worktree` 形式进行，在独立的工作目录中开发，避免切换分支时影响当前工作区状态
 - **提交粒度要求**：保持原子化提交；文档审计/规格修复、实现、CI 或测试补充应尽量分成独立提交
 - **先规格后实现**：除非是 1-2 行代码或简单参数调整的细碎改动，否则任何变更必须先写规格书（规模与改动量匹配）→ 审计规格书 → 根据审计结果修复规格书 → 最后才根据修复后的规格书落地修改
 
@@ -17,6 +18,8 @@
 ## 2. 项目概述
 
 本项目是一个面向**个人使用**的轻量级笔记 Web 应用（PWA），以纯文本 / Markdown 为内容形态，支持**多端实时同步**与**离线编辑**，基于 CRDT（Yjs）实现自动合并。
+
+> **部署定义**：当要求"部署"时，指执行 `npm run cf:deploy` 部署到 Cloudflare Workers，非 GitHub Actions。
 
 **关联规格书**: [SPEC-001-notes-app-mvp.md](./docs/SPEC-001-notes-app-mvp.md)
 **UI 设计规范**: [ui-design-spec.md](./docs/ui-design-spec.md)
@@ -147,10 +150,11 @@ npm run dev
 ### 3.3 部署（Cloudflare）
 
 ```bash
-npm run build          # @opennextjs/cloudflare 构建
-npx wrangler deploy    # 部署 Workers
+npm run cf:deploy      # 构建 + 部署到 Cloudflare Workers
 npx wrangler d1 execute notes-db --file=./schema.sql  # D1 建表
 ```
+
+> **部署说明**：当要求"部署"时，指执行 `npm run cf:deploy` 部署到 Cloudflare Workers（入口 `opennextjs-cloudflare build && opennextjs-cloudflare deploy`），产物在 `.open-next/` 目录。
 
 ---
 
