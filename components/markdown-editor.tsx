@@ -32,7 +32,7 @@ export function MarkdownEditor({
       EditorView.theme({
         '&': { height: '100%' },
         '.cm-scroller': { overflow: 'auto', fontFamily: 'inherit' },
-        '.cm-content': { fontFamily: '"Inter", "PingFang SC", sans-serif', fontSize: '14px', padding: '24px 32px' },
+        '.cm-content': { fontFamily: 'var(--font-sans)', fontSize: '14px', padding: '24px 32px' },
         '.cm-line': { lineHeight: '1.7' },
         '&.cm-focused': { outline: 'none' },
       }),
