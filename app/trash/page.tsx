@@ -22,12 +22,14 @@ export default function TrashPage() {
   });
 
   const handleRestore = async (id: string) => {
+    const existing = notes.find((n) => n.id === id);
+    const now = new Date().toISOString();
     await putNoteMeta({
       id,
-      title: '',
-      excerpt: '',
-      updatedAt: new Date().toISOString(),
-      createdAt: new Date().toISOString(),
+      title: existing?.title ?? '',
+      excerpt: existing?.excerpt ?? '',
+      updatedAt: now,
+      createdAt: existing?.createdAt ?? now,
       deleted: false,
       syncStatus: 'pending',
     });

@@ -51,7 +51,10 @@ export default function NotePage() {
     ytext.observe(observer);
     return () => {
       ytext.unobserve(observer);
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+        handleCanonicalFlush();
+      }
     };
   }, [doc, ytext, handleCanonicalFlush]);
 

@@ -63,4 +63,25 @@ export function getSyncStatus(noteId: string): SyncStatus {
   }
 }
 
+const destroyTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const DESTROY_DELAY = 60_000;
+
+export function retainYjsDoc(noteId: string): Y.Doc {
+  const timer = destroyTimers.get(noteId);
+  if (timer) {
+    clearTimeout(timer);
+    destroyTimers.delete(noteId);
+  }
+  return createYjsDoc(noteId);
+}
+
+export function releaseYjsDoc(noteId: string): void {
+  const existing = destroyTimers.get(noteId);
+  if (existing) clearTimeout(existing);
+  destroyTimers.set(noteId, setTimeout(() => {
+    destroyTimers.delete(noteId);
+    destroyYjsDoc(noteId);
+  }, DESTROY_DELAY));
+}
+
 export { docCache };
