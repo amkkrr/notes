@@ -53,5 +53,13 @@ export interface ApiError {
   };
 }
 
+export interface NoteDetailDTO {
+  id: string;
+  title: string;
+  canonical_markdown: string;
+  updatedAt: string;
+  createdAt: string;
+}
+
 // SPEC-001 §7.4: Sync status
 export type SyncStatus = 'connecting' | 'connected' | 'offline' | 'saving' | 'saved';

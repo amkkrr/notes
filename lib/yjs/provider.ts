@@ -3,6 +3,7 @@ import { IndexeddbPersistence } from 'y-indexeddb';
 import { WebsocketProvider } from 'y-websocket';
 import type { SyncStatus } from '@/lib/types';
 import { getToken } from '@/lib/auth';
+import { fetchNote } from '@/lib/api';
 
 let wsBase: string | null = null;
 function getWsBase(): string {
@@ -35,6 +36,20 @@ export function createYjsDoc(noteId: string): Y.Doc {
   }
 
   docCache.set(noteId, { doc, provider, indexeddb });
+
+  // 回填：IndexedDB 空时从 D1 拉取 canonical_markdown 初始化 Y.Text
+  indexeddb.whenSynced.then(() => {
+    const ytext = doc.getText('content');
+    if (ytext.length > 0) return;
+    return fetchNote(noteId).then((note) => {
+      if (note.canonical_markdown) {
+        doc.transact(() => {
+          ytext.insert(0, note.canonical_markdown);
+        });
+      }
+    }).catch(() => {});
+  });
+
   return doc;
 }
 

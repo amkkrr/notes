@@ -1,4 +1,4 @@
-import type { NoteDTO, NotesListResponse, SearchResponse, ApiError } from '@/lib/types';
+import type { NoteDTO, NoteDetailDTO, NotesListResponse, SearchResponse, ApiError } from '@/lib/types';
 
 const BASE_URL = '/api';
 
@@ -48,6 +48,11 @@ export function createNote(body: { id: string; title: string; canonical_markdown
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
+}
+
+// GET /api/notes/:id
+export function fetchNote(id: string) {
+  return request<NoteDetailDTO>(`/notes/${id}`);
 }
 
 // PUT /api/notes/:id/canonical
