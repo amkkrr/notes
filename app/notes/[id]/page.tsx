@@ -64,8 +64,8 @@ export default function NotePage() {
   if (!noteId) return null;
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
-      <div className="flex-1 overflow-y-auto">
+    <div className="flex-1 flex flex-col overflow-hidden bg-muted md:bg-background">
+      <div className="flex-1 overflow-hidden md:overflow-y-auto mx-4 md:mx-0 mt-3 md:mt-0 rounded-xl md:rounded-none border border-border md:border-0 bg-background">
         <MarkdownEditor ytext={ytext ?? null} className="h-full" />
       </div>
       <EditorToolbar wordCount={wordCount} />
