@@ -29,7 +29,7 @@ async function loadNotes(): Promise<LocalNoteMeta[]> {
     }
 
     for (const ln of local) {
-      if (!remoteMap.has(ln.id)) {
+      if (!remoteMap.has(ln.id) && ln.syncStatus !== 'synced') {
         merged.push(ln);
       }
     }
