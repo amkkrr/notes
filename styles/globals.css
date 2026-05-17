@@ -63,4 +63,7 @@ body {
   .cm-content, .cm-line {
     font-size: 16px !important;
   }
+  .cm-content {
+    padding: 16px 16px !important;
+  }
 }
