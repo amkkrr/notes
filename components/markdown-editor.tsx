@@ -33,6 +33,7 @@ export function MarkdownEditor({
         '&': { height: '100%' },
         '.cm-scroller': { overflow: 'auto', fontFamily: 'inherit' },
         '.cm-content': { fontFamily: 'var(--font-sans)', fontSize: '14px', padding: '24px 32px' },
+        '.cm-gutters': { display: 'none' },
         '.cm-line': { lineHeight: '1.7' },
         '&.cm-focused': { outline: 'none' },
       }),
